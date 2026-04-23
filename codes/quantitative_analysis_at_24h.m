@@ -1,14 +1,14 @@
 %% Quantitative Analysis for data acquired at t = 24 h
 
 % set directory
-data_dir = ''; %file_directory
-em_name = 'Exp1__em0008__time24h.h5'; %file_name
+% data_dir = ''; %file_directory
+% em_name = 'Exp1__em0008__time24h.h5'; %file_name
 
 % meta info of the data
 n_m = 1.3360; % medium RI
-res_x = 0.1759; % pixel size [um]
-res_y = 0.1759; % [um]
-res_z = 1.0931; % [um]
+res_x = 0.175938293337822; % pixel size [um]
+res_y = 0.175938293337822; % [um]
+res_z = 1.093114018440247; % [um]
 
 % Extract params 
 params = [];
@@ -60,7 +60,7 @@ for bl_idx = 1: params(em_idx).CellNumber
     ri_1d_vector = cell_img(cell_img ~=0);
     ri_mean = mean(ri_1d_vector);
     ri_std = std(ri_1d_vector);
-
+      
     params(em_idx).cells(bl_idx).RImean = ri_mean; % mean RI 
     params(em_idx).cells(bl_idx).RICV = ri_std/ri_mean; % RI heterogeneity
 
@@ -151,6 +151,7 @@ for bl_idx = 1: params(em_idx).CellNumber
 
     RF_RIMean = cellfun(@mean, pixelValuesCellArray); % mean RI
 
+    
     % Density (# of granules per cytoplasmic area)
     NumDensity = numRFs / sum(cropped_mask(:));      
 
@@ -212,14 +213,15 @@ for i = 1: length(cell_num) % # of bl inside a single embryo
     temp = cellCoM(em_idx(i):em_idx(i+1)-1,:);
     blDist = 1: size(temp,1);
     for ii = 1: size(temp,1) % each bl
-        blDist(ii) = sqrt( (cellCoM(ii,1)-emCoM(i,1))^2+(cellCoM(ii,2)-emCoM(i,2))^2+(cellCoM(ii,3)-emCoM(i,3))^2 ).*res_x ;  
+        % blDist(ii) = sqrt( (cellCoM(ii,1)-emCoM(i,1))^2+(cellCoM(ii,2)-emCoM(i,2))^2+(cellCoM(ii,3)-emCoM(i,3))^2 ).*res_x ;  
+        blDist(ii) = sqrt( (temp(ii,1)-emCoM(i,1))^2+(temp(ii,2)-emCoM(i,2))^2+(temp(ii,3)-emCoM(i,3))^2 ).*res_x ;          
     end
     cell_dist(i,1) = mean(blDist); % mean cell displacement [um]
     cell_dist(i,2) = std(blDist)./cell_dist(i,1); % cell spatial variability
 end
 
 fprintf(['mean cell displacement: ' num2str(cell_dist(1,1)) ' um\n'])
-fprintf(['cell spatial variability: ' num2str(cell_area(1,2)) '\n'])
+fprintf(['cell spatial variability: ' num2str(cell_dist(1,2)) '\n'])
 %% cell intercellular contact point (ICCP)
 
 % preprocess 
@@ -271,25 +273,29 @@ RICV = [cell.RICV]';
 RImean = [cell.RImean]';
 
 % convert RI to dry mass density 
-cell_DrymassDensity = (RImean-n_m*10000)*1000/0.18/10000; % [mg/ml]
+cell_DrymassDensity = (mean(RImean)-n_m*10000)*1000/0.18/10000; % [mg/ml]
+cell_RI_heterogeneity = mean(RICV);
 
-fprintf(['cell mean dry mass density: ' num2str(mean(cell_DrymassDensity)) ' [mg/ml]\n'])
+fprintf(['cell mean dry mass density: ' num2str(cell_DrymassDensity) ' [mg/ml]\n'])
+fprintf(['cell RI heterogeneity: ' num2str(cell_RI_heterogeneity) ' [mg/ml]\n'])
 %% cytoplasm dry mass density & RI heterogeneity
 
 cyRImean = [cell.RImean_cy]'; 
 cyRICV = [cell.RICV_cy]'; 
 
 % convert RI to dry mass density 
-cyto_DrymassDensity = (cyRImean-n_m*10000)*1000/0.18/10000; % [mg/ml]
+cyto_DrymassDensity = (mean(cyRImean)-n_m*10000)*1000/0.18/10000; % [mg/ml]
+cyto_RI_heterogeneity = mean(cyRICV);
 
-fprintf(['cytoplasm mean dry mass density: ' num2str(mean(cyto_DrymassDensity)) ' [mg/ml]\n'])
+fprintf(['cytoplasm mean dry mass density: ' num2str(cyto_DrymassDensity) ' [mg/ml]\n'])
+fprintf(['cytoplasm RI heterogeneity: ' num2str(cyto_RI_heterogeneity) ' \n'])
 %% cytoplasmic RFs features
 
 % dry mass density [mg/ml]
-RFRImean = [cell.RFRImean]';
-RF_DrymassDensity = (RFRImean-n_m*10000)*1000/0.18/10000; % [mg/ml]
+RFRImean = [(cell.RFRImean)]';
+RF_DrymassDensity = (mean(RFRImean)-n_m*10000)*1000/0.18/10000; % [mg/ml]
 
-fprintf(['dry mass density of RFs: ' num2str(mean(RF_DrymassDensity)) ' [mg/ml]\n'])
+fprintf(['dry mass density of RFs: ' num2str(RF_DrymassDensity) ' [mg/ml]\n'])
 
 % mean area [um^2]
 RFArea = [cell.RFArea]'*res_x^2; 
