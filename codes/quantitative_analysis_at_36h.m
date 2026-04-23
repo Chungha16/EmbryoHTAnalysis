@@ -6,9 +6,9 @@ em_name = 'Exp1__em0008__time36h.h5'; %file_name
 
 % meta info of the data
 n_m = 1.3360; % medium RI
-res_x = 0.1759; % pixel size [um]
-res_y = 0.1759; % [um]
-res_z = 1.0931; % [um]
+res_x = 0.175938293337822; % pixel size [um]
+res_y = 0.175938293337822; % [um]
+res_z = 1.093114018440247; % [um]
 
 % Extract params 
 params = [];
@@ -149,10 +149,10 @@ nc_idx = [0 cumsum(ncNumber')]+1;
 nuclear_dist = zeros(size(ncNumber,2),1);
 
 for i = 1: length(ncNumber) % # of nucleus inside a single embryo
-    ncCoM = CoM(nc_idx(i):nc_idx(i+1)-1,:);
-    ncDist = 1: size(ncCoM,1);
-    for ii = 1: size(ncCoM,1) % each nucleus 
-        ncDist(ii) = sqrt( (CoM(ii,1)-emCoM(i,1))^2+(CoM(ii,2)-emCoM(i,2))^2+(CoM(ii,3)-emCoM(i,3))^2 ).*res_x ; 
+    temp = CoM(nc_idx(i):nc_idx(i+1)-1,:);
+    ncDist = 1: size(temp,1);
+    for ii = 1: size(temp,1) % each nucleus 
+        ncDist(ii) = sqrt( (temp(ii,1)-emCoM(i,1))^2+(temp(ii,2)-emCoM(i,2))^2+(temp(ii,3)-emCoM(i,3))^2 ).*res_x ; 
     end
     nuclear_dist(i,1) = mean(ncDist); % mean 3D spatial displacement 
 end
